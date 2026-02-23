@@ -2,6 +2,9 @@ import { logger } from '@/lib/logger';
 import { createPage } from '@/puppeteer/browserManager';
 import { login } from '@/puppeteer/loginHandler';
 import { matchData } from '@/app/actions/matchData';
+import { createParent } from '@/app/actions/createParent';
+import { createPlayer } from '@/app/actions/createPlayer';
+import { registerPlayer } from '@/app/actions/registerPlayer';
 
 export async function processRecords(records) {
   logger.info(`Processing ${records.length} records`);
@@ -25,13 +28,28 @@ export async function processRecords(records) {
         
         const processData = await matchData(page, record);
         console.log("Data: ", processData);
+
+        if (!processData.parentExists) {
+            await createParent(page, record);
+            await createPlayer(page, record, processData.parentName);
+        }
+            
+        if (!processData.playerExists && processData.parentExists) {
+            await createPlayer(page, record, processData.parentName);
+        }
+
+        if (processData.programExists) {
+            await registerPlayer(page, record, processData.playerName);
+        } else {
+            console.error("Program doesn't exist ", record.programName);
+        }
         
         results.successful.push({
           row: i + 1,
           data: record
         });
         
-        await page.waitForTimeout(1000);
+        await new Promise(resolve => setTimeout(resolve, 1000));
         
       } catch (error) {
         logger.error(`Failed to process record ${i + 1}`, {

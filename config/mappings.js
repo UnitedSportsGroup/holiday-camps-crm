@@ -7,6 +7,7 @@ export const fieldMappings = {
   'playerDetails': {
        'playerName': 'playerName',
        'parentName': 'parentName',
+       'dateOfBirth': 'dateOfBirth',
        'emailAddress': 'emailAddress',
        'address1': 'address1',
        'suburb': 'subsurb',
@@ -25,6 +26,11 @@ export const fieldTransformers = {
   'programDate': (value) => {
     // Convert to format expected by target app
    const date = new Date(value);
-   return date.toISOString().split('T')[0]; // YYYY-MM-DD
- }
+   return date.toISOString().split('T')[0];
+  }, 
+  'playerDetails.dateOfBirth': (value) => {
+    // Convert to format expected by target app
+   const date = new Date(value);
+   return date.toISOString().split('T')[0]; 
+  }
 };

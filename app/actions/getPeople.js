@@ -11,7 +11,7 @@ export async function getPeople(page, email) {
         // Search
         await page.waitForSelector(selectors.searchData.emailSearchField);
         await page.type(selectors.searchData.emailSearchField, email);
-        await new Promise(resolve => setTimeout(resolve, 10000));
+        await new Promise(resolve => setTimeout(resolve, 1000));
         
         // Get data
         const people = await page.$$eval('#peopleTable tbody tr', rows => 
