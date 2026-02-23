@@ -1,8 +1,7 @@
-// Remove 'use server' directive
 import { logger } from '@/lib/logger';
 import { createPage } from '@/puppeteer/browserManager';
 import { login } from '@/puppeteer/loginHandler';
-import { fillForm } from './formFiller';
+import { matchData } from '@/app/actions/matchData';
 
 export async function processRecords(records) {
   logger.info(`Processing ${records.length} records`);
@@ -24,7 +23,8 @@ export async function processRecords(records) {
       try {
         logger.info(`Processing record ${i + 1}/${records.length}`);
         
-      //  await fillForm(page, record);
+        const processData = await matchData(page, record);
+        console.log("Data: ", processData);
         
         results.successful.push({
           row: i + 1,

@@ -8,7 +8,11 @@ export const fieldMappings = {
        'playerName': 'playerName',
        'parentName': 'parentName',
        'emailAddress': 'emailAddress',
-
+       'address1': 'address1',
+       'suburb': 'subsurb',
+       'city': 'city',
+       'postCode': 'postCode',
+       'phoneNumber': 'phoneNumber'
   }
 };
 

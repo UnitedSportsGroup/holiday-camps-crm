@@ -7,10 +7,10 @@ export const selectors = {
     dashboardIndicator: '.dashboard'
   },
   
-  dataEntry: {
+  searchData: {
     // Navigation
-    newRecordButton: '#new-record',
-    saveButton: '#save-button',
+    emailSearchPage: '/people/preset/all-all_emails',
+    emailSearchField: '#peopleTable_filter input[type="search"]',
     successMessage: '.success-message',
     errorMessage: '.error-message',
     
