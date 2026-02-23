@@ -1,0 +1,17 @@
+[
+  {
+    "name": "PHPSESSID",
+    "value": "nq7l3e8mdeeic1g9fu768a4fch",
+    "domain": "cufc.friendlymanager.com",
+    "path": "/",
+    "expires": -1,
+    "size": 35,
+    "httpOnly": true,
+    "secure": true,
+    "session": true,
+    "sameSite": "Lax",
+    "priority": "Medium",
+    "sameParty": false,
+    "sourceScheme": "Secure"
+  }
+]

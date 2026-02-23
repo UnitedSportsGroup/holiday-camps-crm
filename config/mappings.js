@@ -1,0 +1,26 @@
+// Maps incoming JSON fields to target app form fields
+export const fieldMappings = {
+  // incoming field → target selector
+  'programName': 'programName',
+  'programDate': 'programDate',
+  'programType': 'programType',
+  'playerDetails': {
+       'playerName': 'playerName',
+       'parentName': 'parentName',
+       'emailAddress': 'emailAddress',
+
+  }
+};
+
+// Validation rules
+export const requiredFields = ['playerDetails.emailAddress'];
+
+// Field transformations before entering into forms
+export const fieldTransformers = {
+  'playerDetails.phoneNumber': (value) => value?.replace(/[^0-9]/g, ''),
+  'programDate': (value) => {
+    // Convert to format expected by target app
+   const date = new Date(value);
+   return date.toISOString().split('T')[0]; // YYYY-MM-DD
+ }
+};

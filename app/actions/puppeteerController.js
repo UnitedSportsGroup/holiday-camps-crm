@@ -1,0 +1,65 @@
+// Remove 'use server' directive
+import { logger } from '@/lib/logger';
+import { createPage } from '@/puppeteer/browserManager';
+import { login } from '@/puppeteer/loginHandler';
+import { fillForm } from './formFiller';
+
+export async function processRecords(records) {
+  logger.info(`Processing ${records.length} records`);
+  
+  const results = {
+    successful: [],
+    failed: []
+  };
+  
+  let page;
+  
+  try {
+    page = await createPage();
+    await login(page);
+    
+    for (let i = 0; i < records.length; i++) {
+      const record = records[i];
+      
+      try {
+        logger.info(`Processing record ${i + 1}/${records.length}`);
+        
+      //  await fillForm(page, record);
+        
+        results.successful.push({
+          row: i + 1,
+          data: record
+        });
+        
+        await page.waitForTimeout(1000);
+        
+      } catch (error) {
+        logger.error(`Failed to process record ${i + 1}`, {
+          error: error.message,
+          record
+        });
+        
+        results.failed.push({
+          row: i + 1,
+          error: error.message,
+          data: record
+        });
+      }
+    }
+    
+  } catch (error) {
+    logger.error('Fatal error during processing', { error: error.message });
+    throw error;
+  } finally {
+    if (page) {
+      await page.close();
+    }
+  }
+  
+  logger.info('Processing complete', {
+    successful: results.successful.length,
+    failed: results.failed.length
+  });
+  
+  return results;
+}
