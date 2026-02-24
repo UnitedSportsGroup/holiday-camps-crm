@@ -19,8 +19,8 @@ export const selectors = {
 
   checkProgram: {
     programSearchPage: '/programs',
-    programSearchField: '#program-Table_filter input[type="search"]',
-    programTable: '#programTable tbody tr',
+    programSearchField: '#program-table_filter input[type="search"]',
+    programTable: '#program-table tbody tr',
 
   }
 };
