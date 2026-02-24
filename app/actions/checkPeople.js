@@ -3,18 +3,18 @@ import { selectors } from '@/config/selectors';
 import { fieldMappings, fieldTransformers } from '@/config/mappings';
 import path from 'path';
 
-export async function getPeople(page, email) {
+export async function checkPeople(page, email) {
     try {
 
-        await page.goto(process.env.TARGET_URL + selectors.searchData.emailSearchPage);
+        await page.goto(process.env.TARGET_URL + selectors.checkPeople.emailSearchPage);
 
         // Search
-        await page.waitForSelector(selectors.searchData.emailSearchField);
-        await page.type(selectors.searchData.emailSearchField, email);
+        await page.waitForSelector(selectors.checkPeople.emailSearchField);
+        await page.type(selectors.checkPeople.emailSearchField, email);
         await new Promise(resolve => setTimeout(resolve, 1000));
         
         // Get data
-        const people = await page.$$eval('#peopleTable tbody tr', rows => 
+        const people = await page.$$eval(selectors.checkPeople.peopleTable, rows => 
             rows.map(row => {
 
                 const cells = row.querySelectorAll('td');

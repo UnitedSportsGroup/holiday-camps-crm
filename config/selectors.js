@@ -1,3 +1,5 @@
+import { checkPeople } from "@/app/actions/checkPeople";
+
 // CSS selectors for the target web application you're automating
 export const selectors = {
   login: {
@@ -7,22 +9,18 @@ export const selectors = {
     dashboardIndicator: '.dashboard'
   },
   
-  searchData: {
+  checkPeople: {
     // Navigation
     emailSearchPage: '/people/preset/all-all_emails',
     emailSearchField: '#peopleTable_filter input[type="search"]',
-    successMessage: '.success-message',
-    errorMessage: '.error-message',
+    peopleTable: '#peopleTable tbody tr',
     
-    // Form fields - UPDATE THESE for your target app
-    nameField: '#customer-name',
-    emailField: '#email',
-    phoneField: '#phone',
-    dateField: '#appointment-date',
-    amountField: '#amount',
-    notesField: '#notes',
-    statusDropdown: '#status',
-    
-    // Add more fields as needed
+  },
+
+  checkProgram: {
+    programSearchPage: '/programs',
+    programSearchField: '#program-Table_filter input[type="search"]',
+    programTable: '#programTable tbody tr',
+
   }
 };

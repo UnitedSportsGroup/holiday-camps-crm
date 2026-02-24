@@ -1,19 +1,21 @@
 import { logger } from '@/lib/logger';
 import { selectors } from '@/config/selectors';
 import { fieldMappings, fieldTransformers } from '@/config/mappings';
-import { getPeople } from '@/app/actions/getPeople';
+import { checkPeople } from '@/app/actions/checkPeople';
+import { checkProgram } from '@/app/actions/checkProgram';
 import path from 'path';
 
 export async function matchData(page, record) {
     try {
 
         const searchEmail = record.playerDetails.emailAddress;
-        const peopleData = await getPeople(page, searchEmail);
+        const programName = record.programName;
+        const programExists = await checkProgram(page, programName);
+        const peopleData = await checkPeople(page, searchEmail);
         let playerName = record.playerDetails.playerName;
         let parentName = record.playerDetails.parentName;   
         let parentExists = false;
         let playerExists = false;
-        let programExists = true;
 
         if (programExists) {
             for (const person of peopleData) {
