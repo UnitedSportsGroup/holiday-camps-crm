@@ -41,5 +41,72 @@ export async function registerPlayer(page, record, playerName) {
     //idea 2, number all ids 1-x, where 1 is day 1 class 1 and x is last day last class, then can do mod div functions to select the correct numbers
     //with a formula. eg test has 2 classses x 5 days of week x2 weeks so 20 classes, wed 08/04 morning would be class 5
 
+
+    /* Usage examples:
+    await selectSession(page, '06/04/2026', 'morning');
+    
+    await selectSession(page, '14/04/2026', 'afternoon');
+    */
+   
+    // Usage:
+    await selectSessions(page, record);
+
     return "made it";
 }
+
+
+function convertDate(dateStr) {
+    // Converts '2025-06-15' to '15/06/2025'
+    const [year, month, day] = dateStr.split('-');
+    return `${day}/${month}/${year}`;
+}
+
+async function selectSession(page, date, session) {
+    await page.waitForSelector('table.select-dates input.date-checkbox', { timeout: 10000 });
+
+    const result = await page.evaluate((date, session) => {
+        const rows = document.querySelectorAll('table.select-dates tbody tr');
+
+        // Debug: log all dates found in the table
+        const foundDates = Array.from(rows).map(row => {
+            const cells = row.querySelectorAll('td');
+            return cells[1] ? cells[1].textContent.trim() : 'no cell';
+        });
+
+        for (const row of rows) {
+            const cells = row.querySelectorAll('td');
+            if (cells[1] && cells[1].textContent.trim() === date) {
+                const cellIndex = session === 'morning' ? 2 : 3;
+                const checkbox = cells[cellIndex].querySelector('input.date-checkbox');
+                return { value: checkbox ? checkbox.value : 'checkbox not found', foundDates };
+            }
+        }
+        return { value: 'row not found', foundDates };
+    }, date, session);
+
+    console.log('Dates in table:', result.foundDates);
+    console.log(`Found checkbox with value: ${result.value}`);
+
+    if (result.value === 'row not found' || result.value === 'checkbox not found') {
+        throw new Error(`Could not find checkbox for ${date} ${session}`);
+    }
+
+    const checkbox = await page.$(`input.date-checkbox[value="${result.value}"]`);
+    await checkbox.scrollIntoView();
+    await checkbox.click();
+
+    console.log(`Clicked checkbox value=${result.value}`);
+}
+
+async function selectSessions(page, record) {
+    const date = convertDate(record.programDate); // '2025-06-15' -> '15/06/2025'
+    const type = record.programType.toLowerCase(); // 'full day', 'morning', 'afternoon'
+
+    if (type === 'morning' || type === 'full day') {
+        await selectSession(page, date, 'morning');
+    }
+    if (type === 'afternoon' || type === 'full day') {
+        await selectSession(page, date, 'afternoon');
+    }
+}
+
