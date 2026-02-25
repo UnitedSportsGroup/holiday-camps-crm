@@ -22,5 +22,31 @@ export const selectors = {
     programSearchField: '#program-table_filter input[type="search"]',
     programTable: '#program-table tbody tr',
 
+  },
+
+  createPerson: {
+    personPage: '/people/new',
+    firstName: '#firstName',
+    lastName: '#lastName',
+    systemAccess: '#role',
+    email: 'input[name="person[email]"]',
+    phoneNumber: 'input[name="person[phone]"]',
+    dateOfBirth: 'input.pick-date:nth-of-type(1)',
+    gender: 'select[name="person[gender]"]',
+    street: 'input[name="person[street]"]',
+    suburb: 'input[name="person[suburb]"]',
+    city: 'input[name="person[city]"]',
+    postCode: 'input[name="person[postCode]"]',
+    saveButton: '#saveButton'
+  },
+
+  editPerson: {
+    navField: '#navbar-search',
+    editButton: '#editButton'
+  },
+
+  linkPerson: {
+    addContactButton: '#addExistingContact',
+    editButton: '#editButton'
   }
 };

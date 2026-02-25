@@ -30,11 +30,14 @@ export async function processRecords(records) {
         console.log("Data: ", processData);
 
         if (!processData.parentExists) {
+            console.log("Creating Parent");
             await createParent(page, record);
+            console.log("Creating Player");
             await createPlayer(page, record, processData.parentName);
         }
             
         if (!processData.playerExists && processData.parentExists) {
+            console.log("Creating Player");
             await createPlayer(page, record, processData.parentName);
         }
 

@@ -14,6 +14,7 @@ export async function getBrowser() {
   
   browserInstance = await puppeteer.launch({
     headless: process.env.HEADLESS === 'true',
+    slowMo: process.env.SLOWMO_SPEED,
     args: [
       '--no-sandbox',
       '--disable-setuid-sandbox',

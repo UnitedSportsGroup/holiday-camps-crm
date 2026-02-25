@@ -17,16 +17,14 @@ export async function matchData(page, record) {
         let parentExists = false;
         let playerExists = false;
 
-        if (programExists) {
-            for (const person of peopleData) {
-                if (person.name.toLowerCase() === parentName.toLowerCase()) {
-                    parentExists = true;
-                    parentName = person.name;
-                }
-                if (person.name.toLowerCase() === playerName.toLowerCase()) {
-                    playerExists = true;
-                    playerName = person.name;
-                }
+        for (const person of peopleData) {
+            if (person.name.toLowerCase() === parentName.toLowerCase()) {
+                parentExists = true;
+                parentName = person.name;
+            }
+            if (person.name.toLowerCase() === playerName.toLowerCase()) {
+                playerExists = true;
+                playerName = person.name;
             }
         } 
         

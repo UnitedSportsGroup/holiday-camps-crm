@@ -9,7 +9,7 @@ export const fieldMappings = {
        'parentName': 'parentName',
        'dateOfBirth': 'dateOfBirth',
        'emailAddress': 'emailAddress',
-       'address1': 'address1',
+       'street': 'street',
        'suburb': 'subsurb',
        'city': 'city',
        'postCode': 'postCode',
