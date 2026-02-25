@@ -47,7 +47,7 @@ export async function registerPlayer(page, record, playerName) {
     
     await selectSession(page, '14/04/2026', 'afternoon');
     */
-   
+
     // Usage:
     await selectSessions(page, record);
 
@@ -76,32 +76,42 @@ async function selectSession(page, date, session) {
         for (const row of rows) {
             const cells = row.querySelectorAll('td');
             if (cells[1] && cells[1].textContent.trim() === date) {
-                const cellIndex = session === 'morning' ? 2 : 3;
+                //assigning naming to index, indexes for boxes will start at 2 and go sequencially from there
+                let cellIndex = 0;
+                if (session === 'morning') {
+                    cellIndex = 2;
+                }
+                if (session === 'afternoon'){
+                    cellIndex = 3;
+                }
+                //if 0 data entered was incorrect
+                if (cellIndex === 0){
+                    return { value: 'Session time entered incorrectly', session };
+                }
+
                 const checkbox = cells[cellIndex].querySelector('input.date-checkbox');
-                return { value: checkbox ? checkbox.value : 'checkbox not found', foundDates };
+                return { value: checkbox ? checkbox.value : 'Timeslot not found', foundDates };
             }
         }
-        return { value: 'row not found', foundDates };
+        return { value: 'Date not found', foundDates };
     }, date, session);
 
-    console.log('Dates in table:', result.foundDates);
-    console.log(`Found checkbox with value: ${result.value}`);
-
-    if (result.value === 'row not found' || result.value === 'checkbox not found') {
-        throw new Error(`Could not find checkbox for ${date} ${session}`);
+    if (result.value === 'Date not found' || result.value === 'Timeslot not found' || result.value === 'Session time entered incorrectly') {
+        logger.error(`Could not find checkbox for ${date} ${session} ${result.value}`);
+        throw new Error(`Could not find checkbox for ${date} ${session} ${result.value}`);
+        
     }
 
     const checkbox = await page.$(`input.date-checkbox[value="${result.value}"]`);
     await checkbox.scrollIntoView();
     await checkbox.click();
-
-    console.log(`Clicked checkbox value=${result.value}`);
 }
 
 async function selectSessions(page, record) {
     const date = convertDate(record.programDate); // '2025-06-15' -> '15/06/2025'
-    const type = record.programType.toLowerCase(); // 'full day', 'morning', 'afternoon'
+    const type = record.programType.toLowerCase(); 
 
+    //assigning selection, full day needs to be as a or in all, and 1 for each session with its name
     if (type === 'morning' || type === 'full day') {
         await selectSession(page, date, 'morning');
     }
