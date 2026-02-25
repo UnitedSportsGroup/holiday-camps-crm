@@ -84,6 +84,8 @@ async function selectSession(page, date, session) {
                 if (session === 'afternoon'){
                     cellIndex = 3;
                 }
+                //insert extra time slots and namings here, continuing with cellindex 4
+
                 //if 0 data entered was incorrect
                 if (cellIndex === 0){
                     return { value: 'Session time entered incorrectly', session };
