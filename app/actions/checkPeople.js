@@ -30,6 +30,7 @@ export async function checkPeople(page, email) {
 
     } catch (error) {
         logger.error('checkPeople - Failed', { error: error.message });
+        return { }
     }
 
 }

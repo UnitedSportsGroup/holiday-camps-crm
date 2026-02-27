@@ -29,14 +29,23 @@ export async function matchData(page, record) {
         } 
         
         return {
-            programExists: programExists,
-            parentName: parentName,
-            parentExists: parentExists,
-            playerName: playerName,
-            playerExists: playerExists
+            success: true,
+            message: "Matching Complete",
+            matchData: {
+                programExists: programExists,
+                parentName: parentName,
+                parentExists: parentExists,
+                playerName: playerName,
+                playerExists: playerExists
+            }
         }
 
     } catch (error) {
         logger.error('SearchData - Failed', { error: error.message });
+
+        return {
+            success: false,
+            message: error.message || 'Match Data Failed'
+        }
     }
 }

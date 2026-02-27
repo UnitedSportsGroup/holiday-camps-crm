@@ -27,24 +27,28 @@ export async function processRecords(records) {
         logger.info(`Processing record ${i + 1}/${records.length}`);
         
         const processData = await matchData(page, record);
+        let   status = true;
         console.log("Data: ", processData);
+        if (processData.success) {
+          if (!processData.matchData.parentExists) {
+              console.log("Creating Parent");
+              await createParent(page, record);
+              console.log("Creating Player");
+              await createPlayer(page, record, processData.matchData.parentName);
+          }
+              
+          if (!processData.matchData.playerExists && processData.matchData.parentExists) {
+              console.log("Creating Player");
+              await createPlayer(page, record, processData.matchData.parentName);
+          }
 
-        if (!processData.parentExists) {
-            console.log("Creating Parent");
-            await createParent(page, record);
-            console.log("Creating Player");
-            await createPlayer(page, record, processData.parentName);
-        }
-            
-        if (!processData.playerExists && processData.parentExists) {
-            console.log("Creating Player");
-            await createPlayer(page, record, processData.parentName);
-        }
-
-        if (processData.programExists) {
-            await registerPlayer(page, record, processData.playerName);
+          if (processData.matchData.programExists) {
+              await registerPlayer(page, record, processData.matchData.playerName);
+          } else {
+              console.error("Program doesn't exist ", record.programName);
+          }
         } else {
-            console.error("Program doesn't exist ", record.programName);
+          throw new Error(processData.matchData.message);
         }
         
         results.successful.push({
