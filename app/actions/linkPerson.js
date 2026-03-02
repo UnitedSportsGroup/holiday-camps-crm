@@ -1,33 +1,32 @@
 import { logger } from '@/lib/logger';
 import { selectors } from '@/config/selectors';
 import { editPerson } from '@/app/actions/editPerson';
-import { isoToddmmyyyy, toCapitalize } from '@/app/actions/helpers';
-import { fieldMappings, fieldTransformers } from '@/config/mappings';
-import path from 'path';
-
 
 export async function linkPerson(page, parentName, childName) {
 
     try {
 
         await editPerson(page, childName);
-        await page.waitForSelector('#addExistingContact');
-        await page.click('#addExistingContact');
-        await page.waitForFunction(() => {
-            const collapse = document.querySelector('#addContactCollapse');
+        await page.waitForSelector(selectors.linkPerson.existingContactButton);
+        await page.click(selectors.linkPerson.existingContactButton);
+        await page.waitForFunction((contactButton) => {
+            const collapse = document.querySelector(contactButton);
             return collapse && collapse.getAttribute('aria-expanded') === 'true';
-            }, { timeout: 5000 }
+            },  { timeout: 5000 }, selectors.linkPerson.addContactButton
         );
-        await page.waitForSelector('#existingContact', { visible: true });
-        await page.type('#existingContact', parentName, { delay: 100 });  
+        await page.waitForSelector(selectors.linkPerson.existingContactField, { visible: true });
+        await page.type(selectors.linkPerson.existingContactField, parentName, { delay: 100 });  
         await page.keyboard.press('ArrowDown');
         await page.keyboard.press('Enter'); 
         await new Promise(resolve => setTimeout(resolve, 1000));
-        await page.waitForSelector('#saveButton');
-        await page.click('#saveButton');
+        await page.waitForSelector(selectors.linkPerson.saveButton);
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: 'networkidle0', timeout: 10000 }),
+            page.click(selectors.linkPerson.saveButton)
+        ]);
 
     } catch (error) {
-        logger.error('createPerson - Failed', { error: error.message });
+        logger.error('linkPerson - Failed', { error: error.message });
     }
 
 }

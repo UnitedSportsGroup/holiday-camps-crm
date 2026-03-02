@@ -6,6 +6,7 @@ import { createPerson } from '@/app/actions/createPerson';
 
 export async function createParent(page, record) {
 
+    logger.info(`Create Parent: ${record.playerDetails.parentName}`);
     const parts = record.playerDetails.parentName.split(' ');
     const firstName = parts[0];
     const lastName = parts[parts.length - 1];

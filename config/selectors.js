@@ -51,6 +51,27 @@ export const selectors = {
     editButton: '#editButton'
   },
 
+  linkPerson: {
+    existingContactButton: '#addExistingContact',
+    addContactButton: '#addContactCollapse',
+    existingContactField: '#existingContact',
+    saveButton: '#saveButton'
+  },
+
+  registerPlayer: {
+    programLink: 'a[href*="/programs/"]',
+    bookAttendeeButton: '#book-attendee',
+    attendeeField: 'input.form-control.new-attendee',
+    createAttendeeButton: 'button.btn.btn-info[type="submit"]',
+    cancelButton: 'button.btn.btn-secondary.btn-default[type="button"]',
+    sendEmailCheckbox: 'input[name="emailFee"]',
+    paymentCancelButton: '#payment-form .btn-default[data-dismiss="modal"]',
+    paymentForm: '#payment-form',
+    tableCheckbox: 'table.select-dates input.date-checkbox',
+    tableDates: 'table.select-dates tbody tr',
+    dateCheckbox: 'input.date-checkbox'
+  },
+
   applyFees: {
     feesTab: '#feesTab',
     feesTabActive: '#fees.active'

@@ -6,69 +6,75 @@ import path from 'path';
 
 export async function registerPlayer(page, record, playerName) {
 
-    try {
-        await page.goto(process.env.TARGET_URL + selectors.checkProgram.programSearchPage);
-        
-        //search in selector
-        await page.waitForSelector(selectors.checkProgram.programSearchField);
-        await page.type(selectors.checkProgram.programSearchField, record.programName);
-        
-        //click selector with the correct name
-        await page.waitForSelector('a[href*="/programs/"]');
-         await new Promise(resolve => setTimeout(resolve, 500));
+    try { 
+        await page.goto(process.env.TARGET_URL + selectors.checkProgram.programSearchPage, { waitUntil: 'networkidle0', timeout: 10000 });
 
-        const link = await page.evaluateHandle((name) => {
-            const anchors = [...document.querySelectorAll('a[href*="/programs/"]')];
+        //search in selector
+        await page.waitForSelector(selectors.checkProgram.programSearchField, { 
+            visible: true, 
+            timeout: 10000 
+        });
+        await page.type(selectors.checkProgram.programSearchField, record.programName);
+
+        //click selector with the correct name
+        await page.waitForSelector(selectors.registerPlayer.programLink);
+        await new Promise(resolve => setTimeout(resolve, 500));
+
+        const link = await page.evaluateHandle((name, selectorProgram) => {
+            const anchors = [...document.querySelectorAll(selectorProgram)];
             return anchors.find(a => a.closest('tr')?.textContent.includes(name));
-        }, record.programName);
+        }, record.programName, selectors.registerPlayer.programLink);
 
         if (link) await link.click();
 
         //click on book attendee
-        await page.waitForSelector('#book-attendee');
-        await page.click('#book-attendee');
+        await page.waitForSelector(selectors.registerPlayer.bookAttendeeButton);
+        await page.click(selectors.registerPlayer.bookAttendeeButton);
 
-        //search for player to add
-        await page.waitForSelector('.new-attendee');
-        await new Promise(resolve => setTimeout(resolve, 500));//delay so click has a chance
-        await page.click('.new-attendee');
-        await page.focus('.new-attendee');
+        // Wait for the page to fully render after click
+        await page.waitForNetworkIdle({ timeout: 10000 });
+        await new Promise(resolve => setTimeout(resolve, 300));
+        await page.waitForSelector(selectors.registerPlayer.attendeeField, { timeout: 10000 });
+        await page.click(selectors.registerPlayer.attendeeField);
+        await page.focus(selectors.registerPlayer.attendeeField);
         await page.keyboard.type(playerName, { delay: 100 });
         await page.keyboard.press('Enter');
 
+        console.log("Creating Sessions");
         const sessionStatus = await selectSessions(page, record);
 
         if (sessionStatus.status === 'success') { 
-            await page.waitForSelector('button.btn.btn-info[type="submit"]');
+            console.log("sessions created");
+            await page.waitForSelector(selectors.registerPlayer.createAttendeeButton);
     
-            await page.$eval('input[name="emailFee"]', el => {
+            await page.$eval(selectors.registerPlayer.sendEmailCheckbox, el => {
                 el.checked = false;
                 el.dispatchEvent(new Event('change', { bubbles: true }));
             });
 
-            const button = await page.evaluateHandle(() => {
-                const buttons = [...document.querySelectorAll('button.btn.btn-info[type="submit"]')];
+            const button = await page.evaluateHandle((createButton) => {
+                const buttons = [...document.querySelectorAll(createButton)];
                 return buttons.find(b => b.textContent.trim() === 'Book and Create Fee');
-            });
+            },selectors.registerPlayer.createAttendeeButton);
 
             await button.click();
             // Wait for the new modal to appear
-            await page.waitForSelector('#payment-form', { visible: true, timeout: 5000 });
+            await page.waitForSelector(selectors.registerPlayer.paymentForm, { visible: true, timeout: 5000 });
 
             // Click cancel
-            await page.click('#payment-form .btn-default[data-dismiss="modal"]');
+            await page.click(selectors.registerPlayer.paymentCancelButton);
 
             // Wait for it to close
-            await page.waitForSelector('#payment-form', { hidden: true, timeout: 5000 });
+            await page.waitForSelector(selectors.registerPlayer.paymentForm, { hidden: true, timeout: 5000 });
             await new Promise(resolve => setTimeout(resolve, 500));
        } else {
-            await page.waitForSelector('button.btn.btn-secondary.btn-default[type="button"]');
-            await page.click('button.btn.btn-secondary.btn-default[type="button"]');
+            await page.waitForSelector(selectors.registerPlayer.cancelButton);
+            await page.click(selectors.registerPlayer.cancelButton);
        }
 
         return { 
-                 success: true,
-                 message: `Registered ${playerName} successfully`
+            success: true,
+            message: `Registered ${playerName} successfully`
         };
 
     } catch (error) {
@@ -81,10 +87,10 @@ export async function registerPlayer(page, record, playerName) {
 
 
 async function selectSession(page, date, session) {
-    await page.waitForSelector('table.select-dates input.date-checkbox', { timeout: 10000 });
+    await page.waitForSelector(selectors.registerPlayer.tableCheckbox, { timeout: 10000 });
 
-    const result = await page.evaluate((date, session) => {
-        const rows = document.querySelectorAll('table.select-dates tbody tr');
+    const result = await page.evaluate((date, session, table) => {
+        const rows = document.querySelectorAll(table);
 
         // Debug: log all dates found in the table
         const foundDates = Array.from(rows).map(row => {
@@ -115,7 +121,7 @@ async function selectSession(page, date, session) {
             }
         }
         return { value: 'Date not found', foundDates };
-    }, date, session);
+    }, date, session, selectors.registerPlayer.tableDates);
 
     if (result.value === 'Date not found' || result.value === 'Session time entered incorrectly') {
         logger.error(`Could not find checkbox for ${date} ${session} ${result.value}`);
@@ -125,7 +131,7 @@ async function selectSession(page, date, session) {
         };     
     }
 
-    if (!result.value === 'Timeslot already booked') { 
+    if (result.value !== 'Timeslot already booked') { 
         const checkbox = await page.$(`input.date-checkbox[value="${result.value}"]`);
         await checkbox.scrollIntoView();
         await checkbox.click();
@@ -145,18 +151,25 @@ async function selectSession(page, date, session) {
 async function selectSessions(page, record) {
     const date = isoToddmmyyyy(record.programDate); // '2025-06-15' -> '15/06/2025'
     const type = record.programType.toLowerCase(); 
-    let   session;
+    let   sessionStatus = 'continue';
+    let   sessionResult;
 
     //assigning selection, full day needs to be as a or in all, and 1 for each session with its name
-    if (type === 'morning' || type === 'full day') {
-        session = 'morning';
+    if ( type === 'full day') {
+        sessionResult = await selectSession(page, date, 'morning');
+        if (sessionResult.status !== 'continue') {
+            sessionStatus = sessionResult.status;
+        }
+        sessionResult = await selectSession(page, date, 'afternoon');
+    } else {
+        sessionResult = await selectSession(page, date, type);
     }
-    if (type === 'afternoon' || type === 'full day') {
-        session = 'afternoon';
+    
+    if (sessionResult.status !== 'continue') {
+        sessionStatus = sessionResult.status;
     }
 
-    const sessionResult = await selectSession(page, date, session);
-    if (sessionResult.status === 'error') {
+    if (sessionStatus === 'error') {
         throw new Error(sessionResult.message);
     }
     return sessionResult;

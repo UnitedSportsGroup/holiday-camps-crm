@@ -34,23 +34,20 @@ export async function processRecords(records) {
         console.log("Data: ", processData);
         if (processData.success) {
           if (!processData.matchData.parentExists) {
-              console.log("Creating Parent");
               await createParent(page, record);
-              console.log("Creating Player");
               await createPlayer(page, record, processData.matchData.parentName);
           }
               
           if (!processData.matchData.playerExists && processData.matchData.parentExists) {
-              console.log("Creating Player");
               await createPlayer(page, record, processData.matchData.parentName);
           }
-
+          console.log("finished Linking player");
           if (processData.matchData.programExists) {
             const registerStatus = await registerPlayer(page, record, processData.matchData.playerName);
               if (registerStatus.success) {
                 await applyFees(page, processData.matchData.playerName, record.programName);
               } else {
-                console.error("Failed to register: ", processData.matchData.playerName);
+                console.error(`Failed to register: ${processData.matchData.playerName}`, registerStatus.message);
               }
           } else {
               console.error("Program doesn't exist ", record.programName);

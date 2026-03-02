@@ -39,8 +39,8 @@ export async function createPerson(page, person) {
         //Save
         await new Promise(resolve => setTimeout(resolve, 1000));
         await Promise.all([
-            await page.waitForSelector(selectors.createPerson.saveButton),
-            await page.click(selectors.createPerson.saveButton)
+            page.waitForSelector(selectors.createPerson.saveButton),
+            page.click(selectors.createPerson.saveButton)
         ]);
         await new Promise(resolve => setTimeout(resolve, 1000));
         
