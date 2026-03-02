@@ -35,19 +35,20 @@ Before you begin, ensure you have the following installed:
 
    Add the following environment variables:
 ```env
-   # Add your actual values here
-   
+   # API Security
    API_TOKEN=[PLACEHOLDER]
+
+   # Target Web Application
    TARGET_URL=[PLACEHOLDER]
    TARGET_USERNAME=[PLACEHOLDER]
    TARGET_PASSWORD=[PLACEHOLDER]
 
+   # Puppeteer Settings
    HEADLESS=true
    SCREENSHOT_ON_ERROR=false
    SLOW_MO=0
 
    MAX_CONCURRENT_BROWSERS=3
-   # Add other required variables
 ```
 
 ## Running the Application
