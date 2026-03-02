@@ -1,36 +1,103 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Registration Loader
 
-## Getting Started
+This program registers player into the CRM holiday programs. If the Players don't exist in CRM the loader will create them.
 
-First, run the development server:
+## Prerequisites
 
+Before you begin, ensure you have the following installed:
+- **Node.js** (v18.0.0 or higher recommended)
+- **npm** (comes with Node.js) or **yarn** or **pnpm**
+
+## Installation
+
+1. **Clone the repository**
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+   git clone https://github.com/UnitedSportsGroup/holiday-camps-crm.git
+   cd YOUR_REPO
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. **Install dependencies**
+```bash
+   npm install
+```
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+   This will install:
+   - Next.js 16
+   - Puppeteer
+   - [Any other key dependencies]
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. **Set up environment variables**
+   
+   Create a `.env.local` file in the root directory:
+```bash
+   cp .env.example .env.local
+```
 
-## Learn More
+   Add the following environment variables:
+```env
+   # Add your actual values here
+   
+   API_TOKEN=[PLACEHOLDER]
+   TARGET_URL=[PLACEHOLDER]
+   TARGET_USERNAME=[PLACEHOLDER]
+   TARGET_PASSWORD=[PLACEHOLDER]
 
-To learn more about Next.js, take a look at the following resources:
+   HEADLESS=true
+   SCREENSHOT_ON_ERROR=false
+   SLOW_MO=0
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   MAX_CONCURRENT_BROWSERS=3
+   # Add other required variables
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Running the Application
 
-## Deploy on Vercel
+**Development mode:**
+```bash
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Production build:**
+```bash
+npm run build
+npm start
+```
+
+## Key Dependencies
+
+- **Next.js 16** - React framework
+- **Puppeteer** - Headless browser automation
+- **React** - UI library
+- [Add other important dependencies]
+
+## Project Structure
+```
+├── app/              # Next.js app directory
+├── components/       # React components
+├── public/           # Static files
+├── api/             # API routes
+└── ...
+```
+
+## API Endpoints
+
+- `GET /api/loadProgram` - [Description]
+- [Add other endpoints]
+
+## Troubleshooting
+
+**Puppeteer Issues:**
+- If Puppeteer fails to launch, you may need to install additional dependencies on Linux:
+```bash
+  sudo apt-get install -y chromium-browser
+```
+
+## Contributing
+
+[Add contribution guidelines if applicable]
+
+## License
+
+[Your license]
