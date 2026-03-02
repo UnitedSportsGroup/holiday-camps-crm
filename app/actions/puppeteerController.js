@@ -1,10 +1,11 @@
 import { logger } from '@/lib/logger';
-import { createPage } from '@/puppeteer/browserManager';
+import { browserManager } from '@/puppeteer/browserManager';
 import { login } from '@/puppeteer/loginHandler';
 import { matchData } from '@/app/actions/matchData';
 import { createParent } from '@/app/actions/createParent';
 import { createPlayer } from '@/app/actions/createPlayer';
 import { registerPlayer } from '@/app/actions/registerPlayer';
+import { applyFees } from '@/app/actions/applyFees';
 
 export async function processRecords(records) {
   logger.info(`Processing ${records.length} records`);
@@ -15,9 +16,11 @@ export async function processRecords(records) {
   };
   
   let page;
+  let browser;
   
   try {
-    page = await createPage();
+    browser = await browserManager.getBrowser();
+    page = await browserManager.createPage(browser);
     await login(page);
     
     for (let i = 0; i < records.length; i++) {
@@ -43,7 +46,12 @@ export async function processRecords(records) {
           }
 
           if (processData.matchData.programExists) {
-              await registerPlayer(page, record, processData.matchData.playerName);
+            const registerStatus = await registerPlayer(page, record, processData.matchData.playerName);
+              if (registerStatus.success) {
+                await applyFees(page, processData.matchData.playerName, record.programName);
+              } else {
+                console.error("Failed to register: ", processData.matchData.playerName);
+              }
           } else {
               console.error("Program doesn't exist ", record.programName);
           }
@@ -77,7 +85,8 @@ export async function processRecords(records) {
     throw error;
   } finally {
     if (page) {
-      await page.close();
+      await browserManager.closeBrowser(browser);
+      logger.info('Page closed');
     }
   }
   

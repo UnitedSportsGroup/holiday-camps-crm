@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
 import { selectors } from '@/config/selectors';
-import { isoToddmmyyyy } from '@/app/actions/utilities';
+import { isoToddmmyyyy } from '@/app/actions/helpers';
 import { fieldMappings, fieldTransformers } from '@/config/mappings';
 import path from 'path';
 
@@ -11,11 +11,11 @@ export async function registerPlayer(page, record, playerName) {
         
         //search in selector
         await page.waitForSelector(selectors.checkProgram.programSearchField);
-        await page.type(selectors.checkProgram.programSearchField, record.programName); 
+        await page.type(selectors.checkProgram.programSearchField, record.programName);
         
-
         //click selector with the correct name
         await page.waitForSelector('a[href*="/programs/"]');
+         await new Promise(resolve => setTimeout(resolve, 500));
 
         const link = await page.evaluateHandle((name) => {
             const anchors = [...document.querySelectorAll('a[href*="/programs/"]')];
@@ -36,24 +36,41 @@ export async function registerPlayer(page, record, playerName) {
         await page.keyboard.type(playerName, { delay: 100 });
         await page.keyboard.press('Enter');
 
-        //todo add code for textbox selection
-        //ideas, search by date, then get the values attached to checkboxes, lowest is first, tick both for full day, morning for half (lowest number)
+        const sessionStatus = await selectSessions(page, record);
 
-        //idea 2, number all ids 1-x, where 1 is day 1 class 1 and x is last day last class, then can do mod div functions to select the correct numbers
-        //with a formula. eg test has 2 classses x 5 days of week x2 weeks so 20 classes, wed 08/04 morning would be class 5
+        if (sessionStatus.status === 'success') { 
+            await page.waitForSelector('button.btn.btn-info[type="submit"]');
+    
+            await page.$eval('input[name="emailFee"]', el => {
+                el.checked = false;
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+            });
 
+            const button = await page.evaluateHandle(() => {
+                const buttons = [...document.querySelectorAll('button.btn.btn-info[type="submit"]')];
+                return buttons.find(b => b.textContent.trim() === 'Book and Create Fee');
+            });
 
-        /* Usage examples:
-        await selectSession(page, '06/04/2026', 'morning');
-        
-        await selectSession(page, '14/04/2026', 'afternoon');
-        */
+            await button.click();
+            // Wait for the new modal to appear
+            await page.waitForSelector('#payment-form', { visible: true, timeout: 5000 });
 
-        // Usage:
-        await selectSessions(page, record);
+            // Click cancel
+            await page.click('#payment-form .btn-default[data-dismiss="modal"]');
 
-        return { success: true };
-        
+            // Wait for it to close
+            await page.waitForSelector('#payment-form', { hidden: true, timeout: 5000 });
+            await new Promise(resolve => setTimeout(resolve, 500));
+       } else {
+            await page.waitForSelector('button.btn.btn-secondary.btn-default[type="button"]');
+            await page.click('button.btn.btn-secondary.btn-default[type="button"]');
+       }
+
+        return { 
+                 success: true,
+                 message: `Registered ${playerName} successfully`
+        };
+
     } catch (error) {
         return {
             success: false,
@@ -94,33 +111,54 @@ async function selectSession(page, date, session) {
                 }
 
                 const checkbox = cells[cellIndex].querySelector('input.date-checkbox');
-                return { value: checkbox ? checkbox.value : 'Timeslot not found', foundDates };
+                return { value: checkbox ? checkbox.value : 'Timeslot already booked', foundDates };
             }
         }
         return { value: 'Date not found', foundDates };
     }, date, session);
 
-    if (result.value === 'Date not found' || result.value === 'Timeslot not found' || result.value === 'Session time entered incorrectly') {
+    if (result.value === 'Date not found' || result.value === 'Session time entered incorrectly') {
         logger.error(`Could not find checkbox for ${date} ${session} ${result.value}`);
-        throw new Error(`Could not find checkbox for ${date} ${session} ${result.value}`);
-        
+        return {
+            status: 'error', 
+            message: `Could not find checkbox for ${date} ${session} ${result.value}`
+        };     
     }
 
-    const checkbox = await page.$(`input.date-checkbox[value="${result.value}"]`);
-    await checkbox.scrollIntoView();
-    await checkbox.click();
+    if (!result.value === 'Timeslot already booked') { 
+        const checkbox = await page.$(`input.date-checkbox[value="${result.value}"]`);
+        await checkbox.scrollIntoView();
+        await checkbox.click();
+        return {
+            status: 'success', 
+            message: result.value
+        };
+    } else {
+        logger.info(result.value);
+        return {
+            status: 'continue', 
+            message: result.value
+        };
+    }
 }
 
 async function selectSessions(page, record) {
     const date = isoToddmmyyyy(record.programDate); // '2025-06-15' -> '15/06/2025'
     const type = record.programType.toLowerCase(); 
+    let   session;
 
     //assigning selection, full day needs to be as a or in all, and 1 for each session with its name
     if (type === 'morning' || type === 'full day') {
-        await selectSession(page, date, 'morning');
+        session = 'morning';
     }
     if (type === 'afternoon' || type === 'full day') {
-        await selectSession(page, date, 'afternoon');
+        session = 'afternoon';
     }
+
+    const sessionResult = await selectSession(page, date, session);
+    if (sessionResult.status === 'error') {
+        throw new Error(sessionResult.message);
+    }
+    return sessionResult;
 }
 

@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
 import { selectors } from '@/config/selectors';
-import { isoToddmmyyyy, toCapitalize } from '@/app/actions/utilities';
+import { isoToddmmyyyy, toCapitalize } from '@/app/actions/helpers';
 import { fieldMappings, fieldTransformers } from '@/config/mappings';
 import path from 'path';
 
@@ -16,8 +16,11 @@ export async function editPerson(page, personName) {
         const hasResults = await page.$$eval('.typeahead.dropdown-menu li', items => items.length > 0);
 
         if (!hasResults) {
-            console.log("User Doesnt exist");
-            return false;
+            console.log("User Doesn't Exist");
+            return {
+                success: false,
+                message: `Person - ${personName} not found`
+            };
         }
 
         // Click first result and wait for navigation
@@ -29,9 +32,17 @@ export async function editPerson(page, personName) {
         await page.waitForSelector(selectors.editPerson.editButton);
         await page.click(selectors.editPerson.editButton);
 
+        return {
+            success: true,
+            message: "Person Selected"
+        };
 
     } catch (error) {
         logger.error('editPerson - Failed', { error: error.message });
+        return {
+                success: false,
+                message: `Person - ${personName} not found` || error.message
+            };
     }
 
 }

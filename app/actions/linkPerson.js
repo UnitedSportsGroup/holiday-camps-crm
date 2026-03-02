@@ -1,7 +1,7 @@
 import { logger } from '@/lib/logger';
 import { selectors } from '@/config/selectors';
 import { editPerson } from '@/app/actions/editPerson';
-import { isoToddmmyyyy, toCapitalize } from '@/app/actions/utilities';
+import { isoToddmmyyyy, toCapitalize } from '@/app/actions/helpers';
 import { fieldMappings, fieldTransformers } from '@/config/mappings';
 import path from 'path';
 

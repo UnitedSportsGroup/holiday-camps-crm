@@ -30,6 +30,7 @@ export const selectors = {
     lastName: '#lastName',
     systemAccess: '#role',
     email: 'input[name="person[email]"]',
+    sendEmail: 'input[name="emailLogin"]',
     phoneNumber: 'input[name="person[phone]"]',
     dateOfBirth: 'input.pick-date:nth-of-type(1)',
     gender: 'select[name="person[gender]"]',
@@ -48,5 +49,10 @@ export const selectors = {
   linkPerson: {
     addContactButton: '#addExistingContact',
     editButton: '#editButton'
+  },
+
+  applyFees: {
+    feesTab: '#feesTab',
+    feesTabActive: '#fees.active'
   }
 };

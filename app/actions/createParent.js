@@ -22,6 +22,18 @@ export async function createParent(page, record) {
        postCode: record.playerDetails.postCode
     }
     
-    await createPerson(page, person);
+    try {
+       await createPerson(page, person);
+       return {
+          success: true,
+          message: `Create Person (${record.playerDetails.parentName}) Successful`
+
+       }
+    } catch (error) {
+        return {
+            success: fail,
+            message: `Create Person (${record.playerDetails.parentName}) Failed: ` || error
+        }
+    }
 
 }

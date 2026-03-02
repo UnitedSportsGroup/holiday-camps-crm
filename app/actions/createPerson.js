@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
 import { selectors } from '@/config/selectors';
-import { isoToddmmyyyy, toCapitalize } from '@/app/actions/utilities';
+import { isoToddmmyyyy, toCapitalize } from '@/app/actions/helpers';
 import { fieldMappings, fieldTransformers } from '@/config/mappings';
 import path from 'path';
 
@@ -20,6 +20,7 @@ export async function createPerson(page, person) {
         await page.type(selectors.createPerson.lastName, person.lastName);
         await page.select(selectors.createPerson.systemAccess, person.systemAccess);
         await page.type(selectors.createPerson.email, person?.email || '');
+        await page.$eval(selectors.createPerson.sendEmail, el => el.checked = false);
         await page.type(selectors.createPerson.phoneNumber, person.phoneNumber || '');
         await page.select(selectors.createPerson.gender, gender);
         if (dob) {
