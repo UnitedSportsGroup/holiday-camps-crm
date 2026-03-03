@@ -29,9 +29,6 @@ Before you begin, ensure you have the following installed:
 3. **Set up environment variables**
    
    Create a `.env.local` file in the root directory:
-```bash
-   cp .env.example .env.local
-```
 
    Add the following environment variables:
 ```env
