@@ -1,6 +1,7 @@
 import { logger } from '@/lib/logger';
 import { selectors } from '@/config/selectors';
 import { isoToddmmyyyy } from '@/app/actions/helpers';
+import { waitForSelectorWithRetry } from '@/app/actions/helpers';
 import { fieldMappings, fieldTransformers } from '@/config/mappings';
 import path from 'path';
 
@@ -17,24 +18,39 @@ export async function registerPlayer(page, record, playerName) {
         await page.type(selectors.checkProgram.programSearchField, record.programName);
 
         //click selector with the correct name
-        await page.waitForSelector(selectors.registerPlayer.programLink);
+        await page.waitForSelector(selectors.registerPlayer.programTable);
         await new Promise(resolve => setTimeout(resolve, 500));
 
-        const link = await page.evaluateHandle((name, selectorProgram) => {
-            const anchors = [...document.querySelectorAll(selectorProgram)];
-            return anchors.find(a => a.closest('tr')?.textContent.includes(name));
-        }, record.programName, selectors.registerPlayer.programLink);
+        const clicked = await page.evaluate((name, selectorProgram) => {
+        const anchors = [...document.querySelectorAll(selectorProgram)];
+        const anchor = anchors.find(a => a.closest('tr')?.textContent.includes(name));
+        if (anchor) {
+            anchor.click();
+            return true;
+        }
+        return false;
+        }, record.programName, selectors.registerPlayer.programTable);
 
-        if (link) await link.click();
+        if (!clicked) {
+            throw new Error(`Program "${record.programName}" not found in table`);
+        }
+
+        // Wait for network to settle after the AJAX load
+        await page.waitForNetworkIdle({ timeout: 10000 });
 
         //click on book attendee
         await page.waitForSelector(selectors.registerPlayer.bookAttendeeButton);
-        await page.click(selectors.registerPlayer.bookAttendeeButton);
+        //await page.click(selectors.registerPlayer.bookAttendeeButton);
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: 'networkidle0', timeout: 10000 }).catch(() => {}),
+            page.click(selectors.registerPlayer.bookAttendeeButton)
+        ]);
 
         // Wait for the page to fully render after click
         await page.waitForNetworkIdle({ timeout: 10000 });
         await new Promise(resolve => setTimeout(resolve, 300));
-        await page.waitForSelector(selectors.registerPlayer.attendeeField, { timeout: 10000 });
+       // await page.waitForSelector(selectors.registerPlayer.attendeeField, { timeout: 10000 });
+        await waitForSelectorWithRetry(page, selectors.registerPlayer.attendeeField);
         await page.click(selectors.registerPlayer.attendeeField);
         await page.focus(selectors.registerPlayer.attendeeField);
         await page.keyboard.type(playerName, { delay: 100 });

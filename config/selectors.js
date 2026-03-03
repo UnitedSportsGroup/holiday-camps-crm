@@ -59,7 +59,7 @@ export const selectors = {
   },
 
   registerPlayer: {
-    programLink: 'a[href*="/programs/"]',
+    programTable: '#program-table tbody tr td a',
     bookAttendeeButton: '#book-attendee',
     attendeeField: 'input.form-control.new-attendee',
     createAttendeeButton: 'button.btn.btn-info[type="submit"]',
